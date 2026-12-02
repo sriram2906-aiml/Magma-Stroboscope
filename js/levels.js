@@ -34,14 +34,14 @@ export const LEVELS = [
     par: 61,
     worldWidth: 3220,
     startX: 90,
-    platforms: [[0, 410, 355], [720, 410, 330], [1390, 410, 330], [2080, 410, 340], [2770, 410, 450]],
+    platforms: [[0, 410, 400], [680, 410, 360], [1320, 410, 370], [1970, 410, 370], [2620, 410, 600]],
     gears: [
-      { x: 535, y: 410, radius: 90, speed: 3.2, phase: 0.1, gaps: 1 },
-      { x: 1200, y: 410, radius: 92, speed: -3.1, phase: 2.1, gaps: 2 },
-      { x: 1870, y: 410, radius: 89, speed: 3.5, phase: 1.4, gaps: 1 },
-      { x: 2530, y: 410, radius: 91, speed: -3.3, phase: 2.8, gaps: 2 }
+      { x: 540, y: 410, radius: 130, speed: 3.2, phase: 0.1, gaps: 1 },
+      { x: 1190, y: 410, radius: 130, speed: -3.1, phase: 2.1, gaps: 2 },
+      { x: 1840, y: 410, radius: 130, speed: 3.5, phase: 1.4, gaps: 1 },
+      { x: 2490, y: 410, radius: 130, speed: -3.3, phase: 2.8, gaps: 2 }
     ],
-    vents: [{ x: 340, moving: true }, { x: 1020, moving: true }, { x: 1700, moving: true }, { x: 2400, moving: true }, { x: 2750, moving: true }],
+    vents: [{ x: 385, moving: true }, { x: 1295, moving: true }, { x: 1945, moving: true }, { x: 2595, moving: true }, { x: 2735, moving: true }],
     gusts: true,
     movingVents: true
   }
