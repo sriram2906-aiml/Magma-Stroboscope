@@ -160,3 +160,17 @@ test('a crusted vent blocks the incoming gust while an open ledge is pushed', ()
   assert.equal(guarded.vents[0].crusted, true);
   assert.ok(exposed.player.vx > guarded.player.vx);
 });
+
+test('finale vents move along their track and alternate between crust and plume', () => {
+  const game = createGame(LEVELS[2], 2);
+  const vent = game.vents.find(candidate => candidate.moving);
+  vent.phase = 0;
+  const startingX = vent.x;
+
+  updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.notEqual(vent.x, startingX);
+  assert.equal(vent.crusted, true);
+
+  for (let i = 0; i < 55; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.equal(vent.crusted, false);
+});
