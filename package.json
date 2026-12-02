@@ -1,0 +1,8 @@
+{
+  "name": "g0556-magma-stroboscope",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

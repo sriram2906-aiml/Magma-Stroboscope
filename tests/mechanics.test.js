@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createGear, createPlayer } from '../js/entities.js';
+import { LEVELS } from '../js/levels.js';
+import { makeVentInstances, updatePhysics } from '../js/physics.js';
+
+function createGame(level, levelIndex = 0) {
+  return {
+    level,
+    levelIndex,
+    player: createPlayer(level.startX, 410),
+    gears: level.gears.map(createGear),
+    vents: makeVentInstances(level.vents),
+    projectiles: [],
+    particles: [],
+    elapsed: 0,
+    gustClock: 0,
+    gustWarning: false,
+    gustActive: false,
+    status: 'playing',
+    emit() {}
+  };
+}
+
+test('defines three distinct race stages with increasing pressure', () => {
+  assert.equal(LEVELS.length, 3);
+  assert.equal(LEVELS[0].gusts, false);
+  assert.equal(LEVELS[1].gusts, true);
+  assert.equal(LEVELS[2].movingVents, true);
+  assert.ok(LEVELS[2].gears.some(gear => gear.speed < 0));
+});
+
+test('steering accelerates the racer along the track', () => {
+  const game = createGame(LEVELS[0]);
+  updatePhysics(game, 1 / 60, { axis: 1, hopping: false });
+  assert.ok(game.player.x > LEVELS[0].startX);
+  assert.ok(game.player.vx > 0);
+});
+
+test('a shutter impact freezes its gear and the lock decays', () => {
+  const game = createGame(LEVELS[0]);
+  const gear = game.gears[0];
+  gear.angle = 0.1;
+  game.projectiles.push({
+    x: gear.assemblyX,
+    y: gear.assemblyY,
+    vx: 0,
+    vy: 0,
+    life: 1
+  });
+
+  updatePhysics(game, 1 / 60, { axis: 0, hopping: false });
+  assert.equal(gear.frozen, gear.freezeDuration);
+  assert.equal(gear.safe, true);
+
+  for (let i = 0; i < 25; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.ok(gear.frozen < 2 && gear.frozen > 1.9);
+
+  for (let i = 0; i < 50; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.equal(gear.frozen, 0);
+});
+
+test('crosswind stages telegraph gusts before they activate', () => {
+  const game = createGame(LEVELS[1], 1);
+  for (let i = 0; i < 140; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.equal(game.gustWarning, true);
+  assert.equal(game.gustActive, false);
+
+  for (let i = 0; i < 40; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.equal(game.gustActive, true);
+});
