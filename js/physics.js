@@ -129,7 +129,7 @@ export function updatePhysics(game, dt, controls) {
 
   player.invulnerable = Math.max(0, player.invulnerable - step);
   if (player.y > 690) damagePlayer(game, player.x, 'fall', true);
-  if (game.status === 'playing' && player.x >= level.worldWidth - 68) game.status = 'complete';
+  if (game.status === 'playing' && player.grounded && player.x >= level.worldWidth - 68) game.status = 'complete';
 
   for (const particle of game.particles) {
     particle.life -= step;

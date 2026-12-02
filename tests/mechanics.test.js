@@ -55,6 +55,20 @@ test('steering accelerates the racer along the track', () => {
   assert.ok(game.player.vx > 0);
 });
 
+test('the finish portal only completes a grounded landing', () => {
+  const game = createGame(LEVELS[2], 2);
+  game.player.x = LEVELS[2].worldWidth - 68;
+  game.player.y = 220;
+  game.player.grounded = false;
+  updatePhysics(game, 0, { axis: 0, hopping: false });
+  assert.equal(game.status, 'playing');
+
+  game.player.y = 410 - game.player.radius;
+  game.player.grounded = true;
+  updatePhysics(game, 0, { axis: 0, hopping: false });
+  assert.equal(game.status, 'complete');
+});
+
 test('a shutter impact freezes its gear and the lock decays', () => {
   const game = createGame(LEVELS[0]);
   const gear = game.gears[0];
