@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  background: #100b10;
+  color: #f2e7dc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ember: #ff7145;
+  --muted: #967f76;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 340px;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 52px);
+  background: radial-gradient(ellipse at 50% 46%, #26141a 0, #160e13 42%, #100b10 78%);
+}
+
+.game-shell { width: min(1120px, 100%); }
+
+.masthead {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  border: 1px solid #774136;
+  border-radius: 12px;
+  color: var(--ember);
+  font: 900 14px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: -.5px;
+  background: linear-gradient(145deg, #36201f, #1d1418);
+  box-shadow: inset 0 0 20px #ff714514, 0 0 24px #ff54220c;
+}
+
+.brand-mark span { display: block; color: #f0d7c6; font-size: 11px; }
+.brand-copy h1 { margin: 0 0 3px; font: 700 25px/1 'Barlow Condensed', sans-serif; letter-spacing: .03em; }
+.brand-copy p, .footer-line { margin: 0; color: var(--muted); font-size: 9px; letter-spacing: .1em; }
+.brand-copy p i, .live-label span { display: inline-block; width: 5px; height: 5px; margin: 0 6px 1px; border-radius: 50%; background: var(--ember); }
+.live-label { margin-left: auto; color: #ad9687; font-size: 9px; letter-spacing: .1em; }
+.live-label span { width: 6px; height: 6px; margin-left: 0; box-shadow: 0 0 9px #ff7145; }
+
+.game-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #59352f;
+  border-radius: 11px;
+  background: #180e13;
+  box-shadow: 0 20px 70px #0008, 0 0 70px #ff57230d, inset 0 0 0 1px #ffb0570b;
+}
+
+canvas { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: crosshair; }
+
+.footer-line { min-height: 39px; display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+kbd { padding: 3px 5px; border: 1px solid #513b38; border-radius: 4px; color: #e5cbbb; font: inherit; font-size: 8px; background: #21171a; }
+
+@media (max-width: 580px) {
+  .masthead { height: 64px; gap: 10px; }
+  .brand-mark { width: 42px; height: 42px; }
+  .brand-copy h1 { font-size: 21px; }
+  .brand-copy p { font-size: 7px; }
+  .live-label { font-size: 7px; }
+  .footer-line { align-items: flex-start; flex-direction: column; justify-content: center; gap: 8px; font-size: 7px; }
+}
