@@ -5,7 +5,7 @@ export const LEVELS = [
     par: 42,
     worldWidth: 2320,
     startX: 90,
-    platforms: [[0, 410, 410], [620, 410, 410], [1250, 410, 440], [1900, 410, 420]],
+    platforms: [[0, 410, 410], [620, 410, 1700]],
     gears: [{ x: 510, y: 410, radius: 104, speed: 2.25, phase: 0.1, gaps: 1 }],
     vents: [],
     gusts: false,

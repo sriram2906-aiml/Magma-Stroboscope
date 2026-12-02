@@ -30,6 +30,21 @@ test('defines three distinct race stages with increasing pressure', () => {
   assert.ok(LEVELS[2].gears.some(gear => gear.speed < 0));
 });
 
+test('every gap between track platforms is spanned by a gear', () => {
+  for (const level of LEVELS) {
+    const platforms = level.platforms
+      .map(([x, , width]) => [x, x + width])
+      .sort((left, right) => left[0] - right[0]);
+    for (let index = 1; index < platforms.length; index++) {
+      const gapStart = platforms[index - 1][1];
+      const gapEnd = platforms[index][0];
+      if (gapEnd <= gapStart) continue;
+      assert.ok(level.gears.some(gear => gear.x + gear.radius >= gapStart && gear.x - gear.radius <= gapEnd),
+        `${level.name} has an unbridged gap from ${gapStart} to ${gapEnd}`);
+    }
+  }
+});
+
 test('steering accelerates the racer along the track', () => {
   const game = createGame(LEVELS[0]);
   updatePhysics(game, 1 / 60, { axis: 1, hopping: false });
