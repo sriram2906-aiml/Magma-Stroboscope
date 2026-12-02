@@ -78,6 +78,22 @@ test('a shutter impact freezes its gear and the lock decays', () => {
   assert.equal(gear.frozen, 0);
 });
 
+test('a fast shutter disc cannot tunnel through a stroboscope assembly', () => {
+  const game = createGame(LEVELS[0]);
+  const gear = game.gears[0];
+  game.projectiles.push({
+    x: gear.assemblyX - 100,
+    y: gear.assemblyY,
+    vx: 5000,
+    vy: 0,
+    life: 1
+  });
+
+  updatePhysics(game, 0.04, { axis: 0, hopping: false });
+  assert.equal(gear.frozen, gear.freezeDuration);
+  assert.equal(game.projectiles.length, 0);
+});
+
 test('single-gap and dual-gap gears expose only their intended boarding sectors', () => {
   const singleGap = createGear({ ...LEVELS[0].gears[0], speed: 0 });
   const dualGap = createGear({ ...LEVELS[1].gears[1], speed: 0 });

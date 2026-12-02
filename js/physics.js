@@ -38,10 +38,13 @@ export function updatePhysics(game, dt, controls) {
   }
 
   for (const projectile of game.projectiles) {
+    const previousX = projectile.x;
+    const previousY = projectile.y;
     projectile.life -= step;
     projectile.x += projectile.vx * step;
     projectile.y += projectile.vy * step;
-    const target = game.gears.find(gear => Math.hypot(projectile.x - gear.assemblyX, projectile.y - gear.assemblyY) < 27);
+    const target = game.gears.find(gear =>
+      distanceToSegmentSquared(gear.assemblyX, gear.assemblyY, previousX, previousY, projectile.x, projectile.y) <= 27 * 27);
     if (target && target.frozen <= 0) {
       target.frozen = target.freezeDuration;
       target.flash = 0.42;
@@ -134,6 +137,17 @@ export function updatePhysics(game, dt, controls) {
     particle.vy *= 0.99;
   }
   game.particles = game.particles.filter(particle => particle.life > 0);
+}
+
+function distanceToSegmentSquared(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared === 0) return (px - x1) ** 2 + (py - y1) ** 2;
+  const projection = clamp(((px - x1) * dx + (py - y1) * dy) / lengthSquared, 0, 1);
+  const closestX = x1 + projection * dx;
+  const closestY = y1 + projection * dy;
+  return (px - closestX) ** 2 + (py - closestY) ** 2;
 }
 
 function damagePlayer(game, x, cause, forced = false) {
