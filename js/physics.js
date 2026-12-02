@@ -65,9 +65,12 @@ export function updatePhysics(game, dt, controls) {
     player.vx += 245 * step;
     if (player.grounded && !controls.hopping) player.vx += 100 * step;
   }
-  if (controls.hopping && player.grounded) {
+  if (player.grounded) player.coyote = 0.1;
+  else player.coyote = Math.max(0, player.coyote - step);
+  if (controls.hopping && (player.grounded || player.coyote > 0)) {
     player.vy = -425;
     player.grounded = false;
+    player.coyote = 0;
     player.hopTime = 0.2;
     game.emit('hop');
   }

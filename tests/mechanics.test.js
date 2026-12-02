@@ -55,6 +55,19 @@ test('steering accelerates the racer along the track', () => {
   assert.ok(game.player.vx > 0);
 });
 
+test('a jump pressed just after leaving a ledge uses the short coyote window', () => {
+  const narrowLedge = { ...LEVELS[0], worldWidth: 500, platforms: [[0, 410, 80]], gears: [], vents: [] };
+  const game = createGame(narrowLedge);
+  game.player.x = 90;
+
+  updatePhysics(game, 0.04, { axis: 1, hopping: false });
+  assert.equal(game.player.grounded, false);
+  updatePhysics(game, 0.04, { axis: 0, hopping: true });
+
+  assert.ok(game.player.vy < 0);
+  assert.equal(game.player.coyote, 0);
+});
+
 test('the finish portal only completes a grounded landing', () => {
   const game = createGame(LEVELS[2], 2);
   game.player.x = LEVELS[2].worldWidth - 68;

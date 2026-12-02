@@ -149,7 +149,7 @@ function frame(now) {
     game.shutterCooldown = Math.max(0, game.shutterCooldown - dt);
     const horizontal = Number(pressed.has('d') || pressed.has('arrowright')) - Number(pressed.has('a') || pressed.has('arrowleft'));
     const jumpDown = pressed.has('w') || pressed.has('arrowup');
-    const hopping = jumpDown && !jumpWasDown && game.player.grounded;
+    const hopping = jumpDown && !jumpWasDown;
     jumpWasDown = jumpDown;
     updatePhysics(game, dt, { axis: horizontal, hopping });
 
