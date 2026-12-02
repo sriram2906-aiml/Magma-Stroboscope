@@ -25,7 +25,8 @@ const game = {
   projectiles: [],
   particles: [],
   pointer: { x: WIDTH * 0.62, y: HEIGHT * 0.52, known: false },
-  keyboardAim: { x: WIDTH * 0.65, y: HEIGHT * 0.47 },
+  mouseMoved: false,
+  keyboardAim: { x: 0, y: 0 },
   emit(name, x, y) {
     audio.play(name);
     if (name === 'flash' && Number.isFinite(x) && Number.isFinite(y)) {
@@ -82,7 +83,10 @@ function startOrAdvance() {
 
 function fireShutter() {
   if (game.status !== 'playing' || game.shutterCooldown > 0) return;
-  const pointer = game.pointer.known ? game.pointer : game.keyboardAim;
+  const nearest = game.gears.reduce((best, gear) => Math.abs(gear.x - game.player.x) < Math.abs(best.x - game.player.x) ? gear : best, game.gears[0]);
+  const pointer = game.mouseMoved
+    ? game.pointer
+    : { x: nearest.assemblyX - game.camera + game.keyboardAim.x, y: nearest.assemblyY + game.keyboardAim.y };
   const fromX = game.player.x;
   const fromY = game.player.y - 2;
   const toX = pointer.x + game.camera;
@@ -96,12 +100,14 @@ function fireShutter() {
 
 canvas.addEventListener('pointermove', event => {
   game.pointer = { ...pointerPosition(event), known: true };
+  game.mouseMoved = true;
 });
 
 canvas.addEventListener('pointerdown', event => {
   event.preventDefault();
   audio.unlock();
   game.pointer = { ...pointerPosition(event), known: true };
+  game.mouseMoved = true;
   if (game.status !== 'playing') startOrAdvance();
   else fireShutter();
 });
@@ -119,9 +125,9 @@ window.addEventListener('keydown', event => {
     return;
   }
   if (['arrowleft', 'arrowright', 'arrowup', ' '].includes(key) && !event.repeat) {
-    if (key === 'arrowleft') game.keyboardAim.x = Math.max(50, game.keyboardAim.x - 45);
-    if (key === 'arrowright') game.keyboardAim.x = Math.min(WIDTH - 50, game.keyboardAim.x + 45);
-    if (key === 'arrowup') game.keyboardAim.y = Math.max(105, game.keyboardAim.y - 38);
+    if (key === 'arrowleft') game.keyboardAim.x = Math.max(-180, game.keyboardAim.x - 36);
+    if (key === 'arrowright') game.keyboardAim.x = Math.min(180, game.keyboardAim.x + 36);
+    if (key === 'arrowup') game.keyboardAim.y = Math.max(-150, game.keyboardAim.y - 30);
     if (key === ' ') fireShutter();
   }
   pressed.add(key);
@@ -134,6 +140,7 @@ let previousTime = performance.now();
 let priorGust = false;
 let priorCrustStates = [];
 let priorStatus = game.status;
+let jumpWasDown = false;
 
 function frame(now) {
   const dt = Math.min((now - previousTime) / 1000, 0.04);
@@ -141,7 +148,9 @@ function frame(now) {
   if (game.status === 'playing') {
     game.shutterCooldown = Math.max(0, game.shutterCooldown - dt);
     const horizontal = Number(pressed.has('d') || pressed.has('arrowright')) - Number(pressed.has('a') || pressed.has('arrowleft'));
-    const hopping = (pressed.has('w') || pressed.has('arrowup')) && game.player.grounded;
+    const jumpDown = pressed.has('w') || pressed.has('arrowup');
+    const hopping = jumpDown && !jumpWasDown && game.player.grounded;
+    jumpWasDown = jumpDown;
     updatePhysics(game, dt, { axis: horizontal, hopping });
 
     if (game.gustActive && !priorGust) game.emit('gust');
