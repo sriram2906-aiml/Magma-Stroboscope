@@ -39,8 +39,11 @@ test('every gap between track platforms is spanned by a gear', () => {
       const gapStart = platforms[index - 1][1];
       const gapEnd = platforms[index][0];
       if (gapEnd <= gapStart) continue;
-      assert.ok(level.gears.some(gear => gear.x + gear.radius >= gapStart && gear.x - gear.radius <= gapEnd),
+      const bridge = level.gears.find(gear => gear.x + gear.radius >= gapStart && gear.x - gear.radius <= gapEnd);
+      assert.ok(bridge,
         `${level.name} has an unbridged gap from ${gapStart} to ${gapEnd}`);
+      assert.ok(Math.abs(bridge.x - (gapStart + gapEnd) / 2) <= 10,
+        `${level.name} has an off-center gear at ${bridge.x}`);
     }
   }
 });

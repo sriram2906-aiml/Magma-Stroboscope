@@ -21,8 +21,8 @@ export const LEVELS = [
     gears: [
       { x: 530, y: 410, radius: 94, speed: 2.75, phase: 0.3, gaps: 1 },
       { x: 1190, y: 410, radius: 98, speed: 2.5, phase: 1.8, gaps: 2 },
-      { x: 1880, y: 410, radius: 92, speed: 2.9, phase: 2.6, gaps: 1 },
-      { x: 2420, y: 410, radius: 92, speed: 2.7, phase: 0.9, gaps: 2 }
+      { x: 1850, y: 410, radius: 92, speed: 2.9, phase: 2.6, gaps: 1 },
+      { x: 2450, y: 410, radius: 92, speed: 2.7, phase: 0.9, gaps: 2 }
     ],
     vents: [{ x: 390, moving: false }, { x: 1275, moving: false }, { x: 1940, moving: false }, { x: 2530, moving: false }],
     gusts: true,
