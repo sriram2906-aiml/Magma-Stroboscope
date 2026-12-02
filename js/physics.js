@@ -59,7 +59,9 @@ export function updatePhysics(game, dt, controls) {
 
   const acceleration = player.grounded ? 1120 : 670;
   player.vx += controls.axis * acceleration * step;
-  if (game.gustActive) {
+  const gustGuarded = game.vents.some(vent =>
+    vent.crusted && vent.x >= player.x && vent.x - player.x < vent.radius + player.radius + 78);
+  if (game.gustActive && !gustGuarded) {
     player.vx += 245 * step;
     if (player.grounded && !controls.hopping) player.vx += 100 * step;
   }

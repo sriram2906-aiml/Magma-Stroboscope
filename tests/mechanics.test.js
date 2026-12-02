@@ -116,3 +116,20 @@ test('crosswind stages telegraph gusts before they activate', () => {
   for (let i = 0; i < 40; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });
   assert.equal(game.gustActive, true);
 });
+
+test('a crusted vent blocks the incoming gust while an open ledge is pushed', () => {
+  const level = LEVELS[1];
+  const exposed = createGame(level, 1);
+  const guarded = createGame(level, 1);
+  exposed.gustClock = 7;
+  guarded.gustClock = 7;
+  const guardX = guarded.player.x + 70;
+  guarded.vents = [{ x: guardX, xBase: guardX, y: 394, radius: 16, moving: false, phase: Math.PI / 2, crusted: true }];
+
+  updatePhysics(exposed, 0.04, { axis: 0, hopping: false });
+  updatePhysics(guarded, 0.04, { axis: 0, hopping: false });
+
+  assert.equal(guarded.gustActive, true);
+  assert.equal(guarded.vents[0].crusted, true);
+  assert.ok(exposed.player.vx > guarded.player.vx);
+});
