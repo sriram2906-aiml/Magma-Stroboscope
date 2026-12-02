@@ -23,8 +23,10 @@ export function updatePhysics(game, dt, controls) {
       gear.cooldown = Math.max(0, gear.cooldown - step);
       gear.flash = Math.max(0, gear.flash - step);
     }
-    const phase = ((gear.angle % Math.PI) + Math.PI) % Math.PI;
-    const distance = Math.min(phase, Math.PI - phase);
+    const phase = ((gear.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const distanceToFirstGap = Math.min(phase, Math.PI * 2 - phase);
+    const distanceToSecondGap = Math.abs(phase - Math.PI);
+    const distance = gear.gaps === 2 ? Math.min(distanceToFirstGap, distanceToSecondGap) : distanceToFirstGap;
     gear.safe = distance < (gear.gaps === 2 ? 0.39 : 0.23);
     gear.shake = Math.max(0, gear.shake - step);
   }
@@ -43,7 +45,6 @@ export function updatePhysics(game, dt, controls) {
     if (target && target.frozen <= 0) {
       target.frozen = target.freezeDuration;
       target.flash = 0.42;
-      target.safe = target.safe;
       target.shake = 0;
       game.emit('flash', target.assemblyX, target.assemblyY);
       game.emit('lock');
@@ -151,7 +152,7 @@ function damagePlayer(game, x, cause, forced = false) {
       player.integrity = Math.max(0, player.integrity);
     }
   } else {
-    player.x = clamp(x - Math.sign(player.vx || 1) * 50, 16, game.level.worldWidth - 16);
+    player.x = clamp(x + (player.x < x ? -50 : 50), 16, game.level.worldWidth - 16);
   }
 }
 

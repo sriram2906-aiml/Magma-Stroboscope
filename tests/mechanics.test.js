@@ -60,6 +60,19 @@ test('a shutter impact freezes its gear and the lock decays', () => {
   assert.equal(gear.frozen, 0);
 });
 
+test('single-gap and dual-gap gears expose only their intended boarding sectors', () => {
+  const singleGap = createGear({ ...LEVELS[0].gears[0], speed: 0 });
+  const dualGap = createGear({ ...LEVELS[1].gears[1], speed: 0 });
+  const game = createGame(LEVELS[0]);
+  game.gears = [singleGap, dualGap];
+
+  singleGap.angle = Math.PI;
+  dualGap.angle = Math.PI;
+  updatePhysics(game, 0, { axis: 0, hopping: false });
+  assert.equal(singleGap.safe, false);
+  assert.equal(dualGap.safe, true);
+});
+
 test('crosswind stages telegraph gusts before they activate', () => {
   const game = createGame(LEVELS[1], 1);
   for (let i = 0; i < 140; i++) updatePhysics(game, 0.04, { axis: 0, hopping: false });

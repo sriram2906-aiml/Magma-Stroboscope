@@ -22,7 +22,10 @@ export function renderGame(ctx, game) {
   drawWorld(ctx, game);
   ctx.restore();
 
-  if (game.status !== 'start') drawHud(ctx, game);
+  if (game.status !== 'start') {
+    drawHud(ctx, game);
+    if (game.status === 'playing') drawAim(ctx, game);
+  }
   if (game.status !== 'playing') drawOverlay(ctx, game);
 }
 
@@ -183,7 +186,8 @@ function drawGear(ctx, gear, game) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  for (const direction of [0, Math.PI]) {
+  const safeGapDirections = gear.gaps === 2 ? [0, Math.PI] : [0];
+  for (const direction of safeGapDirections) {
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.98, direction - sectorHalf, direction + sectorHalf);
     ctx.arc(0, 0, radius * 0.78, direction + sectorHalf, direction - sectorHalf, true);
@@ -421,11 +425,12 @@ function drawHud(ctx, game) {
   ctx.fillStyle = '#241a1e';
   roundedRect(ctx, 687, 51, 142, 8, 4);
   ctx.fill();
+  const recharge = 1 - game.shutterCooldown / 0.62;
   ctx.fillStyle = nearest && nearest.frozen > 0 ? '#adf1ec' : '#ffad66';
-  roundedRect(ctx, 687, 51, 142 * (nearest ? Math.max(nearest.frozen / nearest.freezeDuration, 0.04) : 0), 8, 4);
+  roundedRect(ctx, 687, 51, 142 * Math.max(0, Math.min(1, recharge)), 8, 4);
   ctx.fill();
   ctx.fillStyle = '#c6ac98';
-  ctx.fillText(nearest && nearest.frozen > 0 ? `LOCK ${nearest.frozen.toFixed(1)}s` : 'AIM + CLICK', 687, 76);
+  ctx.fillText(game.shutterCooldown > 0 ? `RECHARGE ${game.shutterCooldown.toFixed(1)}s` : nearest && nearest.frozen > 0 ? `LOCK ${nearest.frozen.toFixed(1)}s` : 'READY // FIRE', 687, 76);
 
   ctx.fillStyle = '#a58c80';
   ctx.font = '9px "DM Mono", monospace';
@@ -438,7 +443,7 @@ function drawHud(ctx, game) {
   roundedRect(ctx, 873, 51, 156 * gust, 8, 4);
   ctx.fill();
   ctx.fillStyle = game.gustActive ? '#ff9b7c' : '#c6ac98';
-  ctx.fillText(game.gustActive ? 'ACTIVE // BRACE' : game.gustWarning ? 'INCOMING // 1.5s' : 'CALM', 873, 76);
+  ctx.fillText(game.gustActive ? 'ACTIVE // BRACE' : game.gustWarning ? `INCOMING // ${(7 - game.gustClock).toFixed(1)}s` : 'CALM', 873, 76);
 
   ctx.fillStyle = '#a58c80';
   ctx.font = '9px "DM Mono", monospace';
@@ -452,6 +457,31 @@ function drawHud(ctx, game) {
     ctx.strokeStyle = i < game.player.integrity ? '#ffd0a1' : '#635054';
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawAim(ctx, game) {
+  const nearest = game.gears.reduce((best, gear) => Math.abs(gear.x - game.player.x) < Math.abs(best.x - game.player.x) ? gear : best, game.gears[0]);
+  const point = game.mouseMoved
+    ? game.pointer
+    : { x: nearest.assemblyX - game.camera + game.keyboardAim.x, y: nearest.assemblyY + game.keyboardAim.y };
+  ctx.save();
+  ctx.strokeStyle = '#fff0d2';
+  ctx.fillStyle = '#fff0d2';
+  ctx.shadowColor = '#ffbd76';
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+  ctx.moveTo(point.x - 13, point.y);
+  ctx.lineTo(point.x - 5, point.y);
+  ctx.moveTo(point.x + 5, point.y);
+  ctx.lineTo(point.x + 13, point.y);
+  ctx.moveTo(point.x, point.y - 13);
+  ctx.lineTo(point.x, point.y - 5);
+  ctx.moveTo(point.x, point.y + 5);
+  ctx.lineTo(point.x, point.y + 13);
+  ctx.stroke();
   ctx.restore();
 }
 
